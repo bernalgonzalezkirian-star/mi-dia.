@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#635bdb">
+  <title>Mi Día</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <div><p class="eyebrow">TU ESPACIO PERSONAL</p><h1>Mi Día <span>☀️</span></h1><p class="subtitle">Organiza tus tareas y disfruta de cada momento.</p></div>
+      <div class="date" id="today"></div>
+    </header>
+    <section class="summary">
+      <div><span class="muted">Tu progreso de hoy</span><strong id="progressText">0% completado</strong></div>
+      <div class="track"><div id="progressBar"></div></div>
+    </section>
+    <section class="panel">
+      <h2>➕ Añadir una tarea</h2>
+      <form id="taskForm"><input id="taskInput" maxlength="120" placeholder="¿Qué tienes que hacer hoy?" required><input id="taskDate" type="date" aria-label="Fecha"><button type="submit">Añadir</button></form>
+    </section>
+    <section class="panel">
+      <div class="section-head"><h2>📋 Mis tareas</h2><span id="taskCount" class="count">0 tareas</span></div>
+      <ul id="taskList"></ul>
+      <p id="empty" class="empty">Todavía no tienes tareas. ¡Añade la primera! ✨</p>
+    </section>
+    <footer>Hecho para ti · Mi Día</footer>
+  </main>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const today = new Date();
+    $('today').textContent = new Intl.DateTimeFormat('es-ES',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(today);
+    $('taskDate').value = today.toISOString().slice(0,10);
+    let tasks = [];
+    try { tasks = JSON.parse(localStorage.getItem('mi-dia-tasks') || '[]'); } catch { tasks = []; }
+    const save = () => localStorage.setItem('mi-dia-tasks', JSON.stringify(tasks));
+    function render() {
+      const list = $('taskList'); list.replaceChildren();
+      tasks.forEach(task => {
+        const li = document.createElement('li'); li.className = task.done ? 'done' : '';
+        const check = document.createElement('input'); check.type='checkbox'; check.checked=task.done; check.setAttribute('aria-label','Completar tarea'); check.addEventListener('change',()=>{task.done=check.checked;save();render();});
+        const info = document.createElement('div'); info.className='task-info';
+        const name = document.createElement('span'); name.textContent=task.text;
+        const date = document.createElement('small'); date.textContent=task.date ? new Intl.DateTimeFormat('es-ES',{day:'numeric',month:'short'}).format(new Date(task.date+'T12:00:00')) : 'Sin fecha';
+        info.append(name,date);
+        const del = document.createElement('button'); del.className='delete'; del.textContent='Eliminar'; del.addEventListener('click',()=>{tasks=tasks.filter(t=>t.id!==task.id);save();render();});
+        li.append(check,info,del); list.append(li);
+      });
+      const total=tasks.length, done=tasks.filter(t=>t.done).length, pct=total?Math.round(done/total*100):0;
+      $('progressText').textContent=pct+'% completado'; $('progressBar').style.width=pct+'%';
+      $('taskCount').textContent=total+' '+(total===1?'tarea':'tareas'); $('empty').hidden=total>0;
+    }
+    $('taskForm').addEventListener('submit',e=>{e.preventDefault();const text=$('taskInput').value.trim();if(!text)return;tasks.push({id:Date.now(),text,date:$('taskDate').value,done:false});save();$('taskInput').value='';render();});
+    render();
+  </script>
+</body>
+</html>
