@@ -2,6 +2,23 @@
 
 Aplicación de escritorio para Windows para organizar tareas y recordatorios.
 
+## Crear el instalador desde Windows (sin GitHub Actions)
+
+1. Instala **Node.js LTS** desde https://nodejs.org/ y reinicia la terminal si estaba abierta.
+2. Descarga el repositorio como ZIP desde GitHub y extrae todos sus archivos en una carpeta.
+3. Entra en la carpeta donde está `package.json`.
+4. Haz doble clic en `build-windows.bat`.
+5. Al terminar, abre la carpeta `dist`: allí estará el instalador de Mi Día con extensión `.exe`.
+
+También puedes abrir CMD en esa carpeta y ejecutar:
+
+```bat
+npm install
+npm run dist
+```
+
+El instalador permite elegir la carpeta de instalación y crea accesos directos.
+
 ## Funciones
 - Añadir tareas y asignarles fecha.
 - Marcar tareas como completadas.
@@ -9,13 +26,5 @@ Aplicación de escritorio para Windows para organizar tareas y recordatorios.
 - Barra de progreso.
 - Guardado local en el equipo.
 
-## Crear el instalador de Windows
-El repositorio incluye GitHub Actions. Cada vez que se actualiza `main`, o al iniciar manualmente el flujo **Crear instalador de Mi Día para Windows**, GitHub construye el instalador.
-
-1. Abre la pestaña **Actions** del repositorio.
-2. Entra en **Crear instalador de Mi Día para Windows**.
-3. Espera a que termine correctamente.
-4. En el resultado de la ejecución, descarga el artefacto **Mi-Dia-Windows**.
-5. Dentro encontrarás el instalador `.exe`.
-
-Los datos se guardan localmente en ese ordenador.
+## Compilación automática opcional
+El flujo de GitHub Actions sigue disponible en la pestaña **Actions**. La compilación local con `build-windows.bat` es una alternativa independiente.
