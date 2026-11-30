@@ -11,19 +11,22 @@ jobs:
     steps:
       - name: Descargar el proyecto
         uses: actions/checkout@v4
+        with:
+          path: app-source
       - name: Preparar Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
       - name: Instalar dependencias
+        working-directory: app-source
         run: npm install
       - name: Crear instalador EXE
+        working-directory: app-source
         run: npm run dist
       - name: Publicar instalador
         uses: actions/upload-artifact@v4
         with:
           name: Mi-Dia-Windows
-          path: dist/*.exe
+          path: app-source/dist/*.exe
           if-no-files-found: error
           retention-days: 30
